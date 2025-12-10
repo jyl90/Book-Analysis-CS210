@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Collect Book Data</title>
+    <link rel="stylesheet" href="templates/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <b class="title">Book Analysis System</b>
+            <nav>
+                <a href="/">Dashboard</a>
+                <a href="/collect" class="active">Collect Data</a>
+                <a href="/analysis">Analysis</a>
+                <a href="/predict">Predict</a>
+            </nav>
+        </header>
+
+        <main>
+            <b class="subtitle">Collect Book Data</b>
+            
+            <div class="form-card">
+                <b>Prediction Parameters</b>
+                
+                <label>Categories (comma-separated):</label>
+                <textarea id="categories" placeholder="Fiction, Science, History"></textarea>
+                
+                <label>Books per category: <span id="countValue">10</span></label>
+                <div class="range-container">
+                    <input type="range" id="count" min="5" max="30" value="10" class="range-slider">
+                </div>
+                
+                <div class="alert alert-info">
+                    <b>Tip:</b> Start with 2-3 categories and 10 books each.
+                </div>
+                
+                <button id="collectBtn" class="btn primary">Start Collection</button>
+            </div>
+
+                <b>Recommended Categories</b>
+                <p>Fiction Science Mystery History Biography Fantasy</p>
+                <button class="btn small">Add All Categories</button>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('count').oninput = function() {
+            document.getElementById('countValue').textContent = this.value;
+        };
+
+        document.querySelector('.btn.small').onclick = function() {
+            document.getElementById('categories').value = 'Fiction, Science, Mystery, History, Biography, Fantasy';
+        };
+
+        document.getElementById('collectBtn').onclick = async function() {
+            const cats = document.getElementById('categories').value.trim();
+            const count = document.getElementById('count').value;
+            
+            if (!cats) {
+                alert('Please enter at least one category');
+                return;
+            }
+            
+            const btn = this;
+            
+            btn.disabled = true;
+            btn.textContent = 'Collecting...';
+            
+            try {
+                const res = await fetch('/collect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({categories: cats, books_per: count})
+                });
+                
+                const data = await res.json();
+                
+                if (data.status === 'success') {
+                    alert('Collected ' + data.collected + ' new books');
+                    setTimeout(() => location.href = '/', 1000);
+                } 
+                else {
+                    let errorMsg = data.message || 'Unknown error occurred';
+                    if (errorMsg.includes('429') || errorMsg.includes('rate limit') || errorMsg.includes('quota')) {
+                        errorMsg = 'Google Books API rate limit reached. Please try again tomorrow or use fewer books per category.';
+                    }
+                    alert('Error: ' + errorMsg);
+                }
+            }
+            catch (error) {
+                alert('Network error: ' + error.message);
+            }
+            finally {
+                btn.disabled = false;
+                btn.textContent = 'Start Collection';
+            }
+        };
+    </script>
+</body>
+</html>

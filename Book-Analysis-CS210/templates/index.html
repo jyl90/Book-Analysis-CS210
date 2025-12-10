@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Analysis Dashboard</title>
+    <link rel="stylesheet" href="templates/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <b class="title">Book Analysis System</b>
+            <nav>
+                <a href="/" class="active">Dashboard</a>
+                <a href="/collect">Collect Data</a>
+                <a href="/analysis">Analysis</a>
+                <a href="/predict">Predict</a>
+            </nav>
+        </header>
+
+        <main>
+            <b class="subtitle">Dashboard Overview</b>
+            
+            <div class="stats">
+                <div class="stat-card">
+                    <b>Total Books</b>
+                    <p class="number">{{ total_books }}</p>
+                </div>
+                <div class="stat-card">
+                    <b>Average Rating</b>
+                    <p class="number">{{ avg_rating }} ★</p>
+                </div>
+                <div class="stat-card">
+                    <b>Categories</b>
+                    <p class="number">{{ categories }}</p>
+                </div>
+            </div>
+
+            <div class="info">
+                <b>About This Project</b>
+                <p>This system analyzes book publishing trends using data from the Google Books API.</p>
+                <ul>
+                    <li>Collect book data by category</li>
+                    <li>Analyze ratings and publication trends</li>
+                    <li>Predict book ratings using machine learning</li>
+                    <li>Interactive visualizations</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <script src="templates/script.js"></script>
+</body>
+</html>

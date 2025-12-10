@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Predict Book Ratings</title>
+    <link rel="stylesheet" href="templates/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <b class="title">Book Analysis System</b>
+            <nav>
+                <a href="/">Dashboard</a>
+                <a href="/collect">Collect Data</a>
+                <a href="/analysis">Analysis</a>
+                <a href="/predict" class="active">Predict</a>
+            </nav>
+        </header>
+
+        <main>
+            <b class="subtitle">Predict Book Ratings</b>
+            
+            <div class="predictor-container">
+                <div class="form-card">
+                    <b>Prediction Parameters</b>
+                    
+                    <label>Book Category:</label>
+                    <select id="category">
+                        <option value="">-- Select a category --</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    
+                    <label>Publication Year:</label>
+                    <input type="number" id="year" min="1900" max="2024" value="2020">
+                    
+                    <button id="predictBtn" class="btn primary">Predict Rating</button>
+                </div>
+                
+                <div class="result-card" id="resultCard" style="display: none;">
+                    <b>Prediction Result</b>
+                    
+                    <div id="loadingMessage" style="display: none;">
+                        <p>Calculating prediction...</p>
+                    </div>
+                    
+                    <div id="resultContent" style="display: none;">
+                        <div class="prediction-display">
+                            <b>Predicted Rating:</b>
+                            <div class="predicted-rating" id="predictedRating"></div>
+                            <p class="details">Category: <span id="resultCategory"></span> | Year: <span id="resultYear"></span></p>
+                        </div>
+                        
+                        <div class="explanation">
+                            <b>Explanation:</b>
+                            <ul id="explanationList"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.getElementById('predictBtn').onclick = async function() {
+            const category = document.getElementById('category').value;
+            const year = document.getElementById('year').value;
+            
+            if (!category) {
+                alert('Please select a category');
+                return;
+            }
+            
+            if (!year || year < 1900 || year > 2024) {
+                alert('Please enter a valid year between 1900 and 2024');
+                return;
+            }
+            
+            const resultCard = document.getElementById('resultCard');
+            const loadingMsg = document.getElementById('loadingMessage');
+            const resultContent = document.getElementById('resultContent');
+            
+            resultCard.style.display = 'block';
+            loadingMsg.style.display = 'block';
+            resultContent.style.display = 'none';
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({category: category, year: parseInt(year)})
+                });
+                
+                const data = await response.json();
+                
+                loadingMsg.style.display = 'none';
+                resultContent.style.display = 'block';
+                
+                if (data.error) {
+                    document.getElementById('predictedRating').textContent = 'Error';
+                    document.getElementById('resultCategory').textContent = category;
+                    document.getElementById('resultYear').textContent = year;
+                    
+                    const list = document.getElementById('explanationList');
+                    list.innerHTML = '<li>' + data.error + '</li>';
+                    return;
+                }
+                
+                document.getElementById('predictedRating').textContent = data.prediction;
+                document.getElementById('resultCategory').textContent = data.category;
+                document.getElementById('resultYear').textContent = data.year;
+                
+                const list = document.getElementById('explanationList');
+                list.innerHTML = '';
+                if (data.explanation) {
+                    data.explanation.forEach(item => {
+                        const li = document.createElement('li');
+                        li.textContent = item;
+                        list.appendChild(li);
+                    });
+                } 
+                else {
+                    list.innerHTML = '<li>No explanation available</li>';
+                }
+                
+            } 
+            catch (error) {
+                loadingMsg.style.display = 'none';
+                resultContent.style.display = 'block';
+                document.getElementById('predictedRating').textContent = 'Error';
+                document.getElementById('explanationList').innerHTML = '<li>Network error: ' + error.message + '</li>';
+            }
+        };
+    </script>
+</body>
+</html>

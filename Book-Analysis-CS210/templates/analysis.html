@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Analysis</title>
+    <link rel="stylesheet" href="templates/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <b class="title">Book Analysis System</b>
+            <nav>
+                <a href="/">Dashboard</a>
+                <a href="/collect">Collect Data</a>
+                <a href="/analysis" class="active">Analysis</a>
+                <a href="/predict">Predict</a>
+            </nav>
+        </header>
+
+        <main>
+            <b class="subtitle">Data Analysis</b>
+            
+            <div class="charts-container">
+                <div class="chart-card">
+                    <b>Ratings by Category</b>
+                    <canvas id="ratingsChart"></canvas>
+                </div>
+                
+                <div class="chart-card">
+                    <b>Publications by Year</b>
+                    <canvas id="pubsChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <b>Top Category</b>
+                    <p id="topCat">Loading...</p>
+                </div>
+                <div class="stat-item">
+                    <b>Top Year</b>
+                    <p id="topYr">Loading...</p>
+                </div>
+                <div class="stat-item">
+                    <b>Categories</b>
+                    <p id="totalCats">Loading...</p>
+                </div>
+                <div class="stat-item">
+                    <b>Avg Rating</b>
+                    <p id="avgRate">Loading...</p>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <a href="/export/csv" class="btn primary">Export CSV</a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const rData = {{ ratings|safe }};
+        const pData = {{ publications|safe }};
+        
+        new Chart(document.getElementById('ratingsChart'), {
+            type: 'bar',
+            data: {
+                labels: rData.map(d => d.category),
+                datasets: [{
+                    data: rData.map(d => d.avg_rating),
+                    backgroundColor: '#3498db',
+                    borderColor: '#2c3e50',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, max: 5 } }
+            }
+        });
+        
+        new Chart(document.getElementById('pubsChart'), {
+            type: 'line',
+            data: {
+                labels: pData.map(d => d.year),
+                datasets: [{
+                    data: pData.map(d => d.count),
+                    borderColor: '#2c3e50',
+                    backgroundColor: 'rgba(52, 152, 219, 0.2)',
+                    fill: true
+                }]
+            },
+            options: { responsive: true }
+        });
+        
+        if (rData.length) {
+            const top = rData[0];
+            document.getElementById('topCat').innerHTML = `${top.category}<br>${top.avg_rating}★`;
+            document.getElementById('totalCats').textContent = rData.length;
+            
+            const avg = rData.reduce((s, d) => s + d.avg_rating, 0) / rData.length;
+            document.getElementById('avgRate').textContent = avg.toFixed(2) + '★';
+        }
+        
+        if (pData.length) {
+            const top = pData.reduce((a, b) => a.count > b.count ? a : b);
+            document.getElementById('topYr').innerHTML = `${top.year}<br>${top.count} books`;
+        }
+    </script>
+</body>
+</html>
